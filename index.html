@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pip's Woodland Pinball</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
+</head>
+<body>
+  <div id="app">
+    <div id="cabinet">
+      <div id="tableWrap">
+        <canvas id="table" width="620" height="980"></canvas>
+      </div>
+    </div>
+
+    <aside id="panel">
+      <header class="title">
+        <div class="fox">🦊</div>
+        <h1>Pip's Woodland<br>Pinball</h1>
+        <div class="subtitle">★ Help Pip find the lost star! ★</div>
+      </header>
+
+      <div class="scores">
+        <div id="p1box" class="scorebox">
+          <div class="pname" id="p1name">Mimi</div>
+          <div class="pscore" id="score1">000000</div>
+        </div>
+        <div id="p2box" class="scorebox">
+          <div class="pname" id="p2name">Dad</div>
+          <div class="pscore" id="score2">000000</div>
+        </div>
+      </div>
+      <div class="status">
+        <div><span class="lbl">Ball</span> <span id="ballNum">-</span></div>
+        <div><span class="lbl">Bonus</span> <span id="mult">1x</span></div>
+        <div id="turnInfo"></div>
+      </div>
+
+      <div class="buttons">
+        <button id="startBtn" class="btn primary">▶ Start Game</button>
+        <button id="modeBtn" class="btn">🧍 1 Player</button>
+        <button id="muteBtn" class="btn">🔊 Sound On</button>
+        <button id="restartBtn" class="btn">↻ New Game</button>
+      </div>
+
+      <div class="touch">
+        <button id="btnLeft" class="btn small">◀ Left</button>
+        <button id="btnLaunch" class="btn small">Launch</button>
+        <button id="btnRight" class="btn small">Right ▶</button>
+      </div>
+
+      <section class="card">
+        <h2>Controls</h2>
+        <ul class="controls">
+          <li><span>Left flipper</span><kbd>←</kbd> <kbd>Z</kbd> <kbd>A</kbd></li>
+          <li><span>Right flipper</span><kbd>→</kbd> <kbd>/</kbd> <kbd>D</kbd></li>
+          <li><span>Launch ball</span><kbd>Space</kbd> <kbd>↓</kbd> hold &amp; release</li>
+          <li><span>Gentle nudge</span><kbd>↑</kbd></li>
+          <li><span>Pause</span><kbd>P</kbd> <span class="gap">Sound</span><kbd>S</kbd> <span class="gap">New game</span><kbd>R</kbd></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>🏆 High Scores</h2>
+        <ol id="leaderboard"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <div id="overlay">
+    <div id="startPanel" class="modal">
+      <div class="bigfox">🦊⭐</div>
+      <h2>Pip's Woodland Pinball</h2>
+      <p class="tag">Pip the fox is chasing the lost star through the twilight forest!</p>
+      <div class="modepick">
+        <button id="mode1" class="btn sel">🧍 1 Player</button>
+        <button id="mode2" class="btn">👥 2 Players (Mimi vs. Dad)</button>
+      </div>
+      <div class="names">
+        <label>Player 1 <input id="name1" maxlength="10" value="Mimi"></label>
+        <label id="name2wrap">Player 2 <input id="name2" maxlength="10" value="Dad"></label>
+      </div>
+      <button id="startBtn2" class="btn primary big" onclick="document.getElementById('startBtn').click()">▶ Start Game</button>
+      <p class="hint">Press <kbd>Space</kbd> or click Start • 3 balls per game</p>
+    </div>
+    <div id="gameOverPanel" class="modal hidden">
+      <div class="bigfox">🎉🦊🎉</div>
+      <h2 id="goTitle">Game Over!</h2>
+      <p id="goSub" class="tag"></p>
+      <div class="modepick">
+        <button id="playAgainBtn" class="btn primary big">▶ Play Again</button>
+        <button id="menuBtn" class="btn">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/physics.js"></script>
+  <script src="src/table.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>

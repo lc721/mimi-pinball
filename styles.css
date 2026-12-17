@@ -1,0 +1,186 @@
+/* Pip's Woodland Pinball - layout & cabinet styling */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  color: #fbeed0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 170, 80, 0.18), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(80, 160, 110, 0.18), transparent 55%),
+    linear-gradient(160deg, #1a120b, #0d1a14 60%, #0a120e);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  height: 100vh;
+  display: flex;
+  gap: 18px;
+  padding: 12px 18px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+/* wood-grain cabinet */
+#cabinet {
+  position: relative;
+  padding: 0;
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.10) 0 3px, rgba(255,255,255,0.03) 3px 7px, rgba(0,0,0,0.06) 7px 12px),
+    repeating-linear-gradient(0deg, rgba(80, 40, 10, 0.12) 0 18px, rgba(255, 200, 120, 0.05) 18px 36px),
+    linear-gradient(135deg, #8a5526, #5e3517 45%, #7a4a20 70%, #4d2a10);
+  box-shadow: 0 0 0 3px #2a1608, 0 0 0 6px #c9974a, 0 18px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(0,0,0,0.5);
+  display: flex;
+}
+#tableWrap {
+  margin: 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #08110c;
+  box-shadow: inset 0 0 0 3px #1c0f06, inset 0 0 24px rgba(0,0,0,0.8);
+  flex: 1;
+  min-width: 0;
+}
+#table { display: block; border-radius: 8px; }
+
+#panel {
+  width: 320px;
+  flex: 0 0 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.title { text-align: center; line-height: 1.05; }
+.title .fox { font-size: 34px; filter: drop-shadow(0 0 10px rgba(255, 180, 80, 0.7)); }
+.title h1 {
+  margin: 2px 0;
+  font-size: 28px;
+  color: #ffd27a;
+  text-shadow: 0 2px 0 #6b3a10, 0 0 18px rgba(255, 170, 60, 0.55);
+  letter-spacing: 0.5px;
+}
+.subtitle { font-size: 13px; color: #d8f5b0; }
+
+.scores { display: flex; gap: 8px; }
+.scorebox {
+  flex: 1;
+  background: linear-gradient(#1b0d05, #2b160a);
+  border: 2px solid #7a5324;
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+  box-shadow: inset 0 0 14px rgba(0,0,0,0.7);
+}
+.scorebox.active { border-color: #ffbf4d; box-shadow: 0 0 14px rgba(255, 190, 80, 0.55), inset 0 0 14px rgba(0,0,0,0.7); }
+.pname { font-size: 14px; color: #ffdca0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pscore {
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 30px;
+  color: #ff9b3d;
+  text-shadow: 0 0 10px rgba(255, 120, 40, 0.8);
+  letter-spacing: 2px;
+}
+
+.status {
+  display: flex; justify-content: space-around; align-items: center;
+  font-size: 16px; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 5px;
+}
+.status .lbl { color: #b8d8a8; font-size: 13px; margin-right: 4px; }
+#turnInfo { color: #ffe29a; font-weight: bold; }
+
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 2px solid #8a5a28;
+  background: linear-gradient(#4a2e16, #2e1b0c);
+  color: #ffe9c2;
+  cursor: pointer;
+  touch-action: none;
+}
+.btn:hover { filter: brightness(1.2); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: linear-gradient(#ffb347, #e07b1a); color: #3a1d05; font-weight: bold; border-color: #ffd58a; }
+.btn.sel { border-color: #b5ff8a; box-shadow: 0 0 10px rgba(180, 255, 140, 0.5); }
+.btn.big { font-size: 20px; padding: 10px 22px; }
+.btn.small { font-size: 13px; padding: 6px; }
+.touch { display: none; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+@media (pointer: coarse) { .touch { display: grid; } }
+
+.card {
+  background: rgba(255, 230, 180, 0.05);
+  border: 1px solid rgba(220, 170, 90, 0.35);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.card h2 { margin: 2px 0 4px; font-size: 15px; color: #ffd27a; }
+.controls { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.controls li { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+.controls li span:first-child { flex: 1; color: #f3e4c4; }
+.gap { margin-left: 6px; color: #f3e4c4; }
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f6ecd6;
+  color: #3a2412;
+  border-bottom: 2px solid #a88a5a;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+#leaderboard { margin: 0; padding-left: 22px; font-size: 13px; }
+#leaderboard li { display: flex; gap: 6px; padding: 1px 0; }
+#leaderboard li.empty { list-style: none; margin-left: -18px; color: #b8d8a8; }
+.lb-name { flex: 1; }
+.lb-score { font-family: "Courier New", monospace; font-weight: bold; color: #ffb85c; }
+.lb-date { color: #9fb89a; font-size: 11px; width: 64px; text-align: right; }
+#leaderboard li.new { color: #fff3a8; text-shadow: 0 0 8px rgba(255, 220, 100, 0.8); }
+
+#overlay {
+  position: fixed; inset: 0;
+  background: rgba(5, 10, 8, 0.62);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10;
+}
+#overlay.hidden, .hidden { display: none !important; }
+.modal {
+  min-width: 380px;
+  max-width: 520px;
+  padding: 22px 30px;
+  border-radius: 18px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 190, 90, 0.18), transparent 60%),
+    linear-gradient(160deg, #1f3a2c, #10241b);
+  border: 3px solid #c9974a;
+  box-shadow: 0 0 0 4px #3a2210, 0 20px 60px rgba(0,0,0,0.7);
+}
+.bigfox { font-size: 48px; }
+.modal h2 { margin: 6px 0; font-size: 30px; color: #ffd27a; text-shadow: 0 2px 0 #6b3a10; }
+.tag { margin: 6px 0 14px; color: #e6f6cf; }
+.modepick { display: flex; gap: 10px; justify-content: center; margin: 10px 0; }
+.names { display: flex; gap: 14px; justify-content: center; margin: 10px 0 14px; }
+.names label { font-size: 14px; color: #ffdca0; display: flex; flex-direction: column; gap: 4px; }
+.names input {
+  font-family: inherit; font-size: 16px; padding: 5px 8px; border-radius: 6px;
+  border: 2px solid #8a5a28; background: #fff7e6; color: #3a2412; width: 140px; text-align: center;
+  user-select: text; -webkit-user-select: text;
+}
+.hint { font-size: 13px; color: #b8d8a8; margin: 12px 0 0; }
+
+@media (max-height: 720px) {
+  .title h1 { font-size: 24px; }
+  .title .fox { font-size: 26px; }
+  .pscore { font-size: 26px; }
+}
