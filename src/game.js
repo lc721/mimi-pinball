@@ -15,6 +15,9 @@
   const ctx = canvas.getContext('2d');
   const $ = (id) => document.getElementById(id);
 
+  // Multi-touch tracking: maps pointerId -> 'left' | 'right' | 'launch'
+  const activePointers = new Map();
+
   // ---------- storage helpers (safe on file://) ----------
   function loadJSON(key, fallback) {
     try { const v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
@@ -543,6 +546,7 @@
   // ---------- HUD / panels ----------
   function fmt(n) { return String(n).padStart(6, '0'); }
   function updateHUD() {
+    // Desktop HUD
     $('score1').textContent = fmt(S.scores[0]);
     $('score2').textContent = fmt(S.scores[1]);
     $('p1name').textContent = S.names[0];
@@ -558,23 +562,68 @@
     $('mode2').classList.toggle('sel', S.players === 2);
     $('name2wrap').style.display = S.players === 2 ? '' : 'none';
     $('muteBtn').textContent = audio.muted ? '🔇 Sound Off' : '🔊 Sound On';
+
+    // Mobile HUD
+    const mhudScore1 = $('mhud-score1');
+    const mhudScore2 = $('mhud-score2');
+    const mhudP1name = $('mhud-p1name');
+    const mhudP2name = $('mhud-p2name');
+    const mhudP1 = $('mhud-p1');
+    const mhudP2 = $('mhud-p2');
+    const mhudBall = $('mhud-ball');
+    const mhudMult = $('mhud-mult');
+    const mhudMode = $('mhud-mode');
+    const mhudMute = $('mhud-mute');
+
+    if (mhudScore1) mhudScore1.textContent = fmt(S.scores[0]);
+    if (mhudScore2) mhudScore2.textContent = fmt(S.scores[1]);
+    if (mhudP1name) mhudP1name.textContent = S.names[0];
+    if (mhudP2name) mhudP2name.textContent = S.names[1];
+    if (mhudP2) mhudP2.classList.toggle('hidden', S.players !== 2);
+    if (mhudP1) {
+      mhudP1.classList.toggle('active', S.phase !== 'attract' && S.phase !== 'over' && S.current === 0);
+    }
+    if (mhudP2) {
+      mhudP2.classList.toggle('active', S.phase !== 'attract' && S.phase !== 'over' && S.current === 1);
+    }
+    if (mhudBall) mhudBall.textContent = S.phase === 'attract' ? 'Ball -' : 'Ball ' + Math.min(S.ball, BALLS_PER_GAME) + '/' + BALLS_PER_GAME;
+    if (mhudMult) mhudMult.textContent = S.multiplier + 'x';
+    if (mhudMode) mhudMode.textContent = S.players === 2 ? '👥' : '🧍';
+    if (mhudMute) mhudMute.textContent = audio.muted ? '🔇' : '🔊';
   }
 
   function renderLeaderboard(list) {
     list = list || loadScores();
-    const ol = $('leaderboard');
-    ol.innerHTML = '';
-    if (!list.length) {
-      const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No scores yet — be the first!'; ol.appendChild(li); return;
-    }
-    list.forEach(function (e) {
-      const li = document.createElement('li');
-      if (e.isNew) li.className = 'new';
-      const n = document.createElement('span'); n.className = 'lb-name'; n.textContent = e.name + (e.isNew ? ' ★' : '');
-      const s = document.createElement('span'); s.className = 'lb-score'; s.textContent = e.score.toLocaleString();
-      const d = document.createElement('span'); d.className = 'lb-date'; d.textContent = e.date || '';
-      li.appendChild(n); li.appendChild(s); li.appendChild(d);
-      ol.appendChild(li);
+    const desktopOl = $('leaderboard');
+    const mobileOl = $('mobileLeaderboard');
+
+    [desktopOl, mobileOl].forEach(function (ol) {
+      if (!ol) return;
+      ol.innerHTML = '';
+      if (!list.length) {
+        const li = document.createElement('li');
+        li.className = 'empty';
+        li.textContent = 'No scores yet — be the first!';
+        ol.appendChild(li);
+        return;
+      }
+      list.forEach(function (e) {
+        const li = document.createElement('li');
+        if (e.isNew) li.className = 'new';
+        const n = document.createElement('span');
+        n.className = 'lb-name';
+        n.textContent = e.name + (e.isNew ? ' ★' : '');
+        const s = document.createElement('span');
+        s.className = 'lb-score';
+        s.textContent = e.score.toLocaleString();
+        const d = document.createElement('span');
+        d.className = 'lb-date';
+        d.textContent = e.date || '';
+        li.appendChild(n);
+        li.appendChild(s);
+        li.appendChild(d);
+        ol.appendChild(li);
+      });
     });
   }
 
@@ -651,20 +700,168 @@
       }
     }
   });
-  window.addEventListener('blur', function () { S.leftHeld = false; S.rightHeld = false; S.plungerHeld = false; });
-  window.addEventListener('pointerdown', function () { audio.unlock(); });
+  window.addEventListener('blur', function () { S.leftHeld = false; S.rightHeld = false; S.plungerHeld = false; releaseAllPointers(); });
 
-  // on-screen buttons
+  // ---------- Multi-touch support for mobile ----------
+  function updateFlippersFromPointers() {
+    let leftActive = false, rightActive = false;
+    for (const role of activePointers.values()) {
+      if (role === 'left') leftActive = true;
+      else if (role === 'right') rightActive = true;
+    }
+    if (leftActive !== S.leftHeld) {
+      if (leftActive && !S.tilt) audio.flipper();
+      else if (!leftActive && S.leftHeld) audio.flipperDown();
+      S.leftHeld = leftActive;
+    }
+    if (rightActive !== S.rightHeld) {
+      if (rightActive && !S.tilt) audio.flipper();
+      else if (!rightActive && S.rightHeld) audio.flipperDown();
+      S.rightHeld = rightActive;
+    }
+  }
+
+  function releaseAllPointers() {
+    activePointers.clear();
+    updateFlippersFromPointers();
+    if (S.plungerHeld) {
+      S.plungerHeld = false;
+      S.plungerPull = 0;
+    }
+    updateLaunchButtonState();
+  }
+
+  function updateLaunchButtonState() {
+    const launchBtn = $('mLaunch');
+    if (launchBtn) {
+      launchBtn.classList.toggle('active', S.plungerHeld);
+      launchBtn.classList.toggle('charging', S.plungerHeld && S.plungerPull > 0);
+    }
+  }
+
+  function handlePointerStart(e, role) {
+    e.preventDefault();
+    audio.unlock();
+    const id = e.pointerId;
+    activePointers.set(id, role);
+    if (role === 'left' || role === 'right') {
+      updateFlippersFromPointers();
+    } else if (role === 'launch') {
+      if (S.phase === 'attract' || S.phase === 'over') {
+        startGame();
+        activePointers.delete(id);
+        return;
+      }
+      if (S.phase === 'ready') {
+        S.plungerHeld = true;
+        updateLaunchButtonState();
+      }
+    }
+  }
+
+  function handlePointerEnd(e, role) {
+    e.preventDefault();
+    const id = e.pointerId;
+    const wasRole = activePointers.get(id);
+    activePointers.delete(id);
+    if (wasRole === 'left' || wasRole === 'right') {
+      updateFlippersFromPointers();
+    } else if (wasRole === 'launch') {
+      if (S.plungerHeld) {
+        S.plungerHeld = false;
+        if (S.phase === 'ready') launch(Math.max(0.25, S.plungerPull));
+        S.plungerPull = 0;
+        updateLaunchButtonState();
+      }
+    }
+  }
+
+  // Bind multi-touch controls for an element
+  function bindMultiTouch(el, role) {
+    if (!el) return;
+    el.addEventListener('pointerdown', function (e) { handlePointerStart(e, role); }, { passive: false });
+    el.addEventListener('pointerup', function (e) { handlePointerEnd(e, role); }, { passive: false });
+    el.addEventListener('pointercancel', function (e) { handlePointerEnd(e, role); }, { passive: false });
+    el.addEventListener('pointerleave', function (e) { handlePointerEnd(e, role); }, { passive: false });
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+  }
+
+  // Desktop on-screen buttons (original)
   function bindHold(id, on, off) {
     const el = $(id);
+    if (!el) return;
     el.addEventListener('pointerdown', function (e) { e.preventDefault(); audio.unlock(); on(); });
     el.addEventListener('pointerup', function (e) { e.preventDefault(); off(); });
     el.addEventListener('pointerleave', off);
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
   }
-  bindHold('btnLeft', function () { S.leftHeld = true; audio.flipper(); }, function () { S.leftHeld = false; });
-  bindHold('btnRight', function () { S.rightHeld = true; audio.flipper(); }, function () { S.rightHeld = false; });
+  bindHold('btnLeft', function () { S.leftHeld = true; audio.flipper(); }, function () { if (S.leftHeld) audio.flipperDown(); S.leftHeld = false; });
+  bindHold('btnRight', function () { S.rightHeld = true; audio.flipper(); }, function () { if (S.rightHeld) audio.flipperDown(); S.rightHeld = false; });
   bindHold('btnLaunch', function () { if (S.phase === 'attract' || S.phase === 'over') { startGame(); return; } if (S.phase === 'ready') S.plungerHeld = true; },
     function () { if (S.plungerHeld) { S.plungerHeld = false; if (S.phase === 'ready') launch(Math.max(0.25, S.plungerPull)); S.plungerPull = 0; } });
+
+  // Mobile touch controls
+  bindMultiTouch($('mFlipLeft'), 'left');
+  bindMultiTouch($('mFlipRight'), 'right');
+  bindMultiTouch($('mLaunch'), 'launch');
+  bindMultiTouch($('touchLeft'), 'left');
+  bindMultiTouch($('touchRight'), 'right');
+
+  // Mobile nudge button
+  if ($('mNudge')) {
+    $('mNudge').addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      audio.unlock();
+      nudge();
+    }, { passive: false });
+    $('mNudge').addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+  }
+
+  // Mobile HUD buttons
+  if ($('mhud-mode')) {
+    $('mhud-mode').addEventListener('click', function () { setPlayers(S.players === 1 ? 2 : 1); });
+  }
+  if ($('mhud-mute')) {
+    $('mhud-mute').addEventListener('click', toggleMute);
+  }
+  if ($('mhud-menu')) {
+    $('mhud-menu').addEventListener('click', function () {
+      const drawer = $('mobileDrawer');
+      if (drawer) drawer.classList.remove('drawer-hidden');
+    });
+  }
+  if ($('drawerClose')) {
+    $('drawerClose').addEventListener('click', function () {
+      const drawer = $('mobileDrawer');
+      if (drawer) drawer.classList.add('drawer-hidden');
+    });
+  }
+  if ($('drawer-start')) {
+    $('drawer-start').addEventListener('click', function () {
+      const drawer = $('mobileDrawer');
+      if (drawer) drawer.classList.add('drawer-hidden');
+      startGame();
+    });
+  }
+  if ($('drawer-restart')) {
+    $('drawer-restart').addEventListener('click', function () {
+      const drawer = $('mobileDrawer');
+      if (drawer) drawer.classList.add('drawer-hidden');
+      startGame();
+    });
+  }
+
+  // Prevent default touch behaviors on critical elements
+  ['mFlipLeft', 'mFlipRight', 'mLaunch', 'mNudge', 'touchLeft', 'touchRight'].forEach(function (id) {
+    const el = $(id);
+    if (el) {
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+  });
+
+  // Also unlock audio on any touch/pointer event on the document
+  document.addEventListener('touchstart', function () { audio.unlock(); }, { passive: true, once: true });
+  document.addEventListener('pointerdown', function () { audio.unlock(); }, { passive: true, once: true });
 
   $('startBtn').addEventListener('click', startGame);
   $('playAgainBtn').addEventListener('click', startGame);
