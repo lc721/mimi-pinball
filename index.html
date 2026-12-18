@@ -2,16 +2,83 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Pip's Woodland Pinball</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
 </head>
 <body>
   <div id="app">
+    <!-- Mobile HUD bar (visible only on narrow viewports) -->
+    <header id="mobileHud">
+      <div class="mhud-scores">
+        <div id="mhud-p1" class="mhud-player active">
+          <span class="mhud-name" id="mhud-p1name">Mimi</span>
+          <span class="mhud-score" id="mhud-score1">000000</span>
+        </div>
+        <div id="mhud-p2" class="mhud-player">
+          <span class="mhud-name" id="mhud-p2name">Dad</span>
+          <span class="mhud-score" id="mhud-score2">000000</span>
+        </div>
+      </div>
+      <div class="mhud-status">
+        <span id="mhud-ball">Ball -</span>
+        <span id="mhud-mult">1x</span>
+      </div>
+      <div class="mhud-btns">
+        <button id="mhud-mode" class="mhud-btn" aria-label="Toggle players">🧍</button>
+        <button id="mhud-mute" class="mhud-btn" aria-label="Toggle sound">🔊</button>
+        <button id="mhud-menu" class="mhud-btn" aria-label="Menu">☰</button>
+      </div>
+    </header>
+
     <div id="cabinet">
       <div id="tableWrap">
         <canvas id="table" width="620" height="980"></canvas>
+        <!-- Mobile touch zones overlay (invisible but catch touches) -->
+        <div id="touchZones">
+          <div id="touchLeft" class="touch-zone"></div>
+          <div id="touchRight" class="touch-zone"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile touch controls at bottom -->
+    <footer id="mobileControls">
+      <button id="mFlipLeft" class="mctrl-flipper mctrl-left" aria-label="Left flipper">◀</button>
+      <div class="mctrl-center">
+        <button id="mLaunch" class="mctrl-launch" aria-label="Launch ball">LAUNCH</button>
+        <button id="mNudge" class="mctrl-nudge" aria-label="Nudge">↑</button>
+      </div>
+      <button id="mFlipRight" class="mctrl-flipper mctrl-right" aria-label="Right flipper">▶</button>
+    </footer>
+
+    <!-- Mobile drawer for high scores and controls -->
+    <div id="mobileDrawer" class="drawer-hidden">
+      <div class="drawer-content">
+        <div class="drawer-header">
+          <span>🦊 Pip's Woodland Pinball</span>
+          <button id="drawerClose" class="drawer-close" aria-label="Close">✕</button>
+        </div>
+        <div class="drawer-actions">
+          <button id="drawer-start" class="btn primary">▶ Start Game</button>
+          <button id="drawer-restart" class="btn">↻ New Game</button>
+        </div>
+        <section class="drawer-section">
+          <h3>🏆 High Scores</h3>
+          <ol id="mobileLeaderboard"></ol>
+        </section>
+        <section class="drawer-section">
+          <h3>Controls</h3>
+          <ul class="controls">
+            <li><span>Flippers</span>Touch bottom corners or playfield halves</li>
+            <li><span>Launch</span>Hold &amp; release LAUNCH button</li>
+            <li><span>Nudge</span>Tap ↑ button (careful: 3 tilts!)</li>
+          </ul>
+        </section>
       </div>
     </div>
 
